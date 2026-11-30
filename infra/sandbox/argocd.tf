@@ -16,6 +16,7 @@ resource "helm_release" "argocd" {
     }
   ]
 
+  depends_on = [helm_release.lb_controller]
 }
 
 resource "helm_release" "argocd_apps" {
