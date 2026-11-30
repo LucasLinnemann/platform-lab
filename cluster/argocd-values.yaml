@@ -1,0 +1,12 @@
+# Argo CD for the lab cluster.
+# helm upgrade --install argocd argo/argo-cd -n argocd --create-namespace \
+#   --version 10.17.1 -f cluster/argocd-values.yaml
+dex:
+  enabled: false
+
+configs:
+  repositories:
+    platform-lab-config:
+      url: git@github.com:LucasLinnemann/platform-lab-config.git
+      name: platform-lab-config
+      type: git

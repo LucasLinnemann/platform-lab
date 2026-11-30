@@ -1,0 +1,54 @@
+name: hello image
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - services/hello/**
+      - .github/workflows/hello-image.yml
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  build-push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Sign in to AWS
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: us-east-1
+          mask-aws-account-id: true
+
+      - name: Log in to ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push
+        run: |
+          IMAGE="${{ steps.ecr.outputs.registry }}/platform-lab/hello:sha-${GITHUB_SHA::7}"
+          docker build -t "$IMAGE" services/hello
+          docker push "$IMAGE"
+          echo "Pushed platform-lab/hello:sha-${GITHUB_SHA::7}" >> "$GITHUB_STEP_SUMMARY"
+      
+      - name: Check out the config repo
+        uses: actions/checkout@v7
+        with:
+          repository: LucasLinnemann/platform-lab-config
+          ssh-key: ${{ secrets.CONFIG_REPO_DEPLOY_KEY }}
+          path: config
+
+      - name: Commit the new tag
+        working-directory: config/hello/overlays/dev
+        run: |
+          kustomize edit set image "hello=${{ steps.ecr.outputs.registry }}/platform-lab/hello:sha-${GITHUB_SHA::7}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "chore(hello-dev): image sha-${GITHUB_SHA::7}"
+          git push
+          

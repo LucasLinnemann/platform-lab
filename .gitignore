@@ -1,0 +1,14 @@
+
+# Terraform
+.terraform/
+tfplan
+*.tfstate
+*.tfstate.*
+
+__pycache__/
+
+# Values that differ per person or account stay out of git
+*.tfvars
+!*.tfvars.example
+backend.hcl
+services/postgres/k8s/secret.yaml

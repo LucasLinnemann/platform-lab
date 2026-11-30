@@ -1,0 +1,17 @@
+# The root Application (app of apps).
+# Installed by Terraform through the argocd-apps chart.
+applications:
+  root:
+    namespace: argocd
+    project: default
+    source:
+      repoURL: git@github.com:LucasLinnemann/platform-lab-config.git
+      targetRevision: main
+      path: apps
+    destination:
+      server: https://kubernetes.default.svc
+      namespace: argocd
+    syncPolicy:
+      automated:
+        prune: true
+        selfHeal: true

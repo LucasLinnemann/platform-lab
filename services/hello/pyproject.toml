@@ -1,0 +1,26 @@
+[project]
+name = "hello"
+version = "0.1.0"
+description = "Small FastAPI service used as the workload for the platform lab"
+readme = "README.md"
+authors = [
+    { name = "Lucas Linnemann" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.162.0",
+    "psycopg[binary]>=3.3.8",
+    "pydantic-settings>=2.16.2",
+    "uvicorn[standard]>=0.54.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.6,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.1",
+    "pytest>=9.1.1",
+    "ruff>=0.17.3",
+]

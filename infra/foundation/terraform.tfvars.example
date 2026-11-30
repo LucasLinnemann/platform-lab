@@ -1,0 +1,3 @@
+budget_name    = "lab-monthly"
+budget_emails  = ["you@example.com"]
+github_subject = "repo:OWNER/REPO:ref:refs/heads/main"
