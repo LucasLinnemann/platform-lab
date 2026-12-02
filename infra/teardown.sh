@@ -50,4 +50,31 @@ else
   echo "No cluster named ${CLUSTER}; skipping the Kubernetes steps."
 fi
 
+# 4. Destroy the nodes first, on their own. Everything installed on the
+#    cluster (the Helm releases) goes with them.
+echo "Destroying the node group..."
+terraform -chdir=infra/sandbox destroy -target=module.eks.aws_eks_node_group.this
+
+# 5. A busy node takes extra network cards from the VPC CNI. They can outlive
+#    the node, and one leftover card blocks the subnet and VPC deletes.
+#    Terraform did not make them, so remove them here.
+VPC_ID="$(aws ec2 describe-vpcs --region "$REGION" \
+  --filters "Name=tag:Name,Values=${CLUSTER}" \
+  --query 'Vpcs[0].VpcId' --output text)"
+
+if [ "$VPC_ID" != "None" ]; then
+  echo "Removing leftover node network cards..."
+  for _ in 1 2 3; do
+    for eni in $(aws ec2 describe-network-interfaces --region "$REGION" \
+      --filters "Name=vpc-id,Values=${VPC_ID}" "Name=status,Values=available" \
+                "Name=description,Values=aws-K8S-*" \
+      --query 'NetworkInterfaces[].NetworkInterfaceId' --output text); do
+      echo "  deleting ${eni}"
+      aws ec2 delete-network-interface --region "$REGION" --network-interface-id "$eni"
+    done
+    sleep 10
+  done
+fi
+
+# 6. Now nothing outside Terraform is left in the VPC.
 terraform -chdir=infra/sandbox destroy
