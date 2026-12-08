@@ -8,5 +8,5 @@ resource "helm_release" "metrics_server" {
   chart      = "metrics-server"
   version    = "3.14.0"
 
-  depends_on = [module.eks]
+  depends_on = [helm_release.lb_controller]
 }

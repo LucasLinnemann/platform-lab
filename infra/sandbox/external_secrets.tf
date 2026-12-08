@@ -9,5 +9,5 @@ resource "helm_release" "external_secrets" {
   chart      = "external-secrets"
   version    = "2.15.0"
 
-  depends_on = [module.eks]
+  depends_on = [helm_release.lb_controller]
 }

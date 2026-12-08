@@ -29,5 +29,9 @@ resource "helm_release" "argocd_apps" {
 
   values = [file("${path.module}/../../cluster/argocd-apps-values.yaml")]
 
-  depends_on = [helm_release.argocd]
+  depends_on = [
+    helm_release.lb_controller,
+    helm_release.external_secrets,
+    helm_release.metrics_server,
+  ]
 }
