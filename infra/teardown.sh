@@ -29,7 +29,17 @@ if aws eks describe-cluster --name "$CLUSTER" --region "$REGION" >/dev/null 2>&1
   kubectl --context "$CONTEXT" -n argocd wait pod \
     -l app.kubernetes.io/name=argocd-application-controller \
     --for=delete --timeout=120s
-
+  # 1b. Delete the ExternalSecrets, then the secret store, while the secrets
+  #     operator is still running. Each carries a finalizer only the operator
+  #     clears; once the operator is gone the delete would wait forever.
+  if kubectl --context "$CONTEXT" get crd externalsecrets.external-secrets.io >/dev/null 2>&1; then
+    echo "Deleting ExternalSecrets and the secret store..."
+    kubectl --context "$CONTEXT" delete externalsecrets.external-secrets.io \
+      --all --all-namespaces --timeout=120s
+    kubectl --context "$CONTEXT" delete clustersecretstores.external-secrets.io \
+      --all --timeout=120s
+  fi
+  
   # 2. Delete the Ingresses. The load balancer controller is still running,
   #    so it removes each load balancer before the delete returns.
   echo "Deleting Ingresses..."
