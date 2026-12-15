@@ -16,3 +16,9 @@ def test_root() -> None:
     assert response.status_code == 200
     assert response.json()["service"] == "hello"
     assert response.json()["message"] == "hello from platform-lab"
+
+
+def test_metrics() -> None:
+    response = client.get("/metrics")
+    assert response.status_code == 200
+    assert "http_request_duration_seconds" in response.text

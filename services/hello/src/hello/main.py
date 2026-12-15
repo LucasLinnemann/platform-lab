@@ -1,8 +1,11 @@
 from fastapi import FastAPI
+from prometheus_fastapi_instrumentator import Instrumentator
 
 from hello.config import settings
 
 app = FastAPI(title="hello")
+
+Instrumentator().instrument(app).expose(app)
 
 
 @app.get("/healthz")
